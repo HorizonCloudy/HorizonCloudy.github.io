@@ -115,8 +115,8 @@ const hero = `<section class="hero">
     <span class="hero__state"><span class="dot"></span> SIGNAL ACTIVE</span>
   </div>
   <h1 class="hero__title">
-    <span class="hero__line">NAVA</span>
-    <span class="hero__line hero__line--outline">CLOUDY</span>
+    <span class="hero__line"><span class="hero__line-in">NAVA</span></span>
+    <span class="hero__line hero__line--outline"><span class="hero__line-in">CLOUDY</span></span>
   </h1>
   <div class="hero__bottom">
     <div class="hero__intro">
