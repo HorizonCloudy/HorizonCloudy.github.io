@@ -24,7 +24,7 @@ scripts/fetch-works.mjs 合并 GitHub 仓库与 npm 包 -> src/data/works.json
 content/log/*.md       文章（frontmatter: title / date / summary / tags / draft）
 ```
 
-作品索引在构建时生成：GitHub 公开仓库 + npm 包按 `repository` 字段合并，私有仓库不进入索引。`src/data/works.json` 是提交在仓库里的快照，CI 每次构建都会刷新。
+作品索引在构建时生成：GitHub 公开仓库 + npm 包按 `repository` 字段合并，私有仓库不进入索引；fork 出来的仓库与站点自身仓库也不计入。`src/data/works.json` 是提交在仓库里的快照，CI 每次构建都会刷新。
 
 标签页由文章 frontmatter 的 `tags` 自动生成。记录页支持标题/摘要/标签的前端静态搜索（`/` 聚焦），不依赖任何服务端或第三方脚本。
 

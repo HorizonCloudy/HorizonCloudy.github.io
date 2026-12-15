@@ -96,7 +96,9 @@ async function main() {
     const batch = await github(
       `/users/${LOGIN}/repos?per_page=100&page=${page}&type=owner&sort=updated`,
     );
-    repos.push(...batch.filter((r) => r.name.toLowerCase() !== SELF_REPO));
+    repos.push(
+      ...batch.filter((r) => !r.fork && r.name.toLowerCase() !== SELF_REPO),
+    );
     if (batch.length < 100) break;
   }
 

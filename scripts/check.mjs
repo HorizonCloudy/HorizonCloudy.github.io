@@ -4,6 +4,10 @@ import { join, extname } from "node:path";
 import { chromium } from "playwright-core";
 
 const DIST = "dist";
+const worksData = JSON.parse(readFileSync("src/data/works.json", "utf8"));
+const works = worksData.works;
+const familyCount = (family) => works.filter((w) => w.family === family).length;
+const npmCount = works.filter((w) => w.npm.length).length;
 const EXE =
   process.env.CHROME_PATH ||
   "C:\\Users\\54301\\AppData\\Local\\ms-playwright\\chromium-1252\\chrome-win64\\chrome.exe";
@@ -61,10 +65,10 @@ const check = async (filter, expected, label) => {
 };
 
 console.log(`ok default: ${await visible()} visible`);
-await check("NPM", 2, "NPM");
-await check("BRIDGE", 4, "BRIDGE");
-await check("CORTICO", 12, "CORTICO");
-await check("ALL", 51, "ALL");
+await check("NPM", npmCount, "NPM");
+await check("BRIDGE", familyCount("BRIDGE"), "BRIDGE");
+await check("CORTICO", familyCount("CORTICO"), "CORTICO");
+await check("ALL", works.length, "ALL");
 
 await page.goto(`${BASE}/log/2026-12-15-open/`, { waitUntil: "networkidle" });
 const title = await page.locator(".article__title").textContent();
@@ -73,6 +77,7 @@ console.log(`post page title: ${title?.trim()}`);
 // static search on the log index
 await page.goto(`${BASE}/log/`, { waitUntil: "networkidle" });
 const visibleLogs = () => page.locator(".logrow:visible").count();
+const totalLogs = await visibleLogs();
 const checkSearch = async (q, expected, label) => {
   await page.fill("[data-search-input]", q);
   await page.waitForTimeout(60);
@@ -88,7 +93,7 @@ if (!emptyShown) {
   failures++;
   console.error("FAIL empty state not visible");
 }
-await checkSearch("", 3, "cleared");
+await checkSearch("", totalLogs, "cleared");
 
 // tag archive
 await page.goto(`${BASE}/log/tags/bridge/`, { waitUntil: "networkidle" });
