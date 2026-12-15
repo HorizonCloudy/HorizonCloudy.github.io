@@ -294,6 +294,7 @@ for (const [i, post] of posts.entries()) {
       canonical: `/log/${post.slug}/`,
       bodyClass: "page-post",
       content: `<article class="article">
+      <a class="backlink backlink--top mono" href="${url("/log/")}">← 返回记录</a>
       <header class="article__head">
         <div class="article__meta mono">
           <span>${fmtDate(post.date, " / ")}</span>
@@ -305,7 +306,6 @@ for (const [i, post] of posts.entries()) {
       </header>
       <div class="prose">${post.html}</div>
       <nav class="postnav" aria-label="文章导航">${nav}</nav>
-      <a class="backlink mono" href="${url("/log/")}">← BACK TO LOG</a>
     </article>`,
     }),
   ]);
