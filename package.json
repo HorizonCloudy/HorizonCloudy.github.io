@@ -1,0 +1,25 @@
+{
+  "name": "horizoncloudy-index",
+  "version": "1.0.0",
+  "description": "Personal index: works, log, identity.",
+  "main": "index.js",
+  "scripts": {
+    "data": "node scripts/fetch-works.mjs",
+    "build": "node build.mjs",
+    "preview": "node build.mjs && node scripts/serve.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "gray-matter": "^4.0.3",
+    "marked": "^18.4.2"
+  },
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "playwright-core": "^1.66.0"
+  }
+}
