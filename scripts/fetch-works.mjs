@@ -11,6 +11,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "src", "data", "works.json");
 const LOGIN = "HorizonCloudy";
 const NPM_USER = "horizoncloudy";
+const SELF_REPO = "horizoncloudy.github.io";
 
 const token =
   process.env.GITHUB_TOKEN ||
@@ -95,7 +96,7 @@ async function main() {
     const batch = await github(
       `/users/${LOGIN}/repos?per_page=100&page=${page}&type=owner&sort=updated`,
     );
-    repos.push(...batch);
+    repos.push(...batch.filter((r) => r.name.toLowerCase() !== SELF_REPO));
     if (batch.length < 100) break;
   }
 
