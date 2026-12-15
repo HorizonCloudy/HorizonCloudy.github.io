@@ -54,11 +54,33 @@ const posts = readdirSync(join(ROOT, "content", "log"))
       summary: front.summary || "",
       tags: front.tags || [],
       draft: Boolean(front.draft),
-      html: marked.parse(content),
+      html: marked
+        .parse(content)
+        .replace(/<img /g, '<img loading="lazy" decoding="async" '),
     };
   })
   .filter((p) => !p.draft)
   .sort((a, b) => b.date - a.date);
+
+const tagSlug = (tag) =>
+  String(tag)
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\u4e00-\u9fa5]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+const tagMap = new Map();
+for (const post of posts) {
+  for (const tag of post.tags) {
+    const key = tagSlug(tag);
+    if (!key) continue;
+    if (!tagMap.has(key)) tagMap.set(key, { key, label: tag, posts: [] });
+    tagMap.get(key).posts.push(post);
+  }
+}
+const tagList = [...tagMap.values()].sort(
+  (a, b) => b.posts.length - a.posts.length || a.label.localeCompare(b.label),
+);
 
 const langOrder = Object.entries(stats.languages).sort((a, b) => b[1] - a[1]);
 const langCode = { Python: "PY", TypeScript: "TS", JavaScript: "JS", "C#": "C#" };
@@ -162,7 +184,7 @@ const groups = FAMILY_ORDER.map((key) => {
   const rows = items.map((w) => workRow(w, ++counter, { showPkgs: true })).join("");
   return `<section class="family" data-family-group="${key}">
     <header class="family__head">
-      <h3 class="family__title"><span class="family__code mono">${key}</span>${FAMILY_LABELS[key].zh}</h3>
+      <h2 class="family__title"><span class="family__code mono">${key}</span>${FAMILY_LABELS[key].zh}</h2>
       <span class="family__meta mono">${FAMILY_LABELS[key].en} / ${pad(items.length, 2)}</span>
     </header>
     <div class="works">${rows}</div>
@@ -191,7 +213,6 @@ const worksPage = layout({
   active: "WORKS",
   canonical: "/works/",
   bodyClass: "page-works",
-  script: "/assets/site.js",
   content: `<header class="page-head">
     <div class="page-head__meta mono"><span>SECTION 01</span><span>INDEX OF PUBLIC ARTIFACTS</span><span>REV ${fmtDate(data.generatedAt, ".")}</span></div>
     <h1 class="page-head__title">作品索引<span class="page-head__en">WORKS</span></h1>
@@ -205,6 +226,12 @@ const worksPage = layout({
 /* ------------------------------------------------------------------- log */
 
 const logRows = posts.map((p, i) => logRow(p, i + 1)).join("");
+const tagChips = tagList
+  .map(
+    (t) =>
+      `<a class="tagchip mono" href="${url(`/log/tags/${t.key}/`)}">#${esc(t.label)}<span>${pad(t.posts.length, 2)}</span></a>`,
+  )
+  .join("");
 
 const logPage = layout({
   title: "记录",
@@ -218,9 +245,36 @@ const logPage = layout({
     <p class="page-head__lead">构建笔记、技术说明与阶段性记录。按时间倒序排列。</p>
   </header>
   <section class="sec sec--flush">
+    <div class="searchbar">
+      <span class="searchbar__label mono">SEARCH</span>
+      <input class="search" type="search" data-search-input aria-label="搜索记录" placeholder="标题 / 摘要 / 标签" autocomplete="off">
+      <span class="searchbar__count mono"><span data-search-count>${pad(posts.length, 2)}</span> / ${pad(posts.length, 2)}</span>
+    </div>
     <div class="loglist">${logRows || `<p class="empty mono">NO ENTRIES.</p>`}</div>
+    <p class="empty mono" data-search-empty hidden>NO MATCH / 没有匹配的记录。</p>
+    ${tagList.length ? `<div class="tagindex"><span class="tagindex__label mono">TAGS</span>${tagChips}</div>` : ""}
   </section>`,
 });
+
+const tagPages = tagList.map((tag) => [
+  join("log", "tags", tag.key, "index.html"),
+  layout({
+    title: `标签：${tag.label}`,
+    description: `带标签 ${tag.label} 的记录。`,
+    active: "LOG",
+    canonical: `/log/tags/${tag.key}/`,
+    bodyClass: "page-log page-tag",
+    content: `<header class="page-head">
+      <div class="page-head__meta mono"><span>SECTION 02 / TAG</span><span>TAGGED ENTRIES</span><span>${pad(tag.posts.length, 2)} ENTRIES</span></div>
+      <h1 class="page-head__title">#${esc(tag.label)}<span class="page-head__en">TAG</span></h1>
+      <p class="page-head__lead">带此标签的记录，按时间倒序。</p>
+    </header>
+    <section class="sec sec--flush">
+      <div class="loglist">${tag.posts.map((p, i) => logRow(p, i + 1)).join("")}</div>
+      <a class="backlink mono" href="${url("/log/")}">← BACK TO LOG</a>
+    </section>`,
+  }),
+]);
 
 /* ------------------------------------------------------------------ post */
 
@@ -228,8 +282,8 @@ const postPages = [];
 for (const [i, post] of posts.entries()) {
   const prev = posts[i + 1];
   const next = posts[i - 1];
-  const tags = post.tags.length
-    ? `<span class="post__tags">${post.tags.map((t) => `<span>#${esc(t)}</span>`).join("")}</span>`
+  const postTags = post.tags.length
+    ? `<span class="post__tags">${post.tags.map((t) => `<a href="${url(`/log/tags/${tagSlug(t)}/`)}">#${esc(t)}</a>`).join("")}</span>`
     : "";
   const nav = [
     prev ? `<a class="postnav__item" href="${url(`/log/${prev.slug}/`)}"><span class="mono">← PREV</span><strong>${esc(prev.title)}</strong></a>` : "<span></span>",
@@ -249,7 +303,7 @@ for (const [i, post] of posts.entries()) {
         <div class="article__meta mono">
           <span>${fmtDate(post.date, " / ")}</span>
           <span>ENTRY NO. ${pad(posts.length - i, 3)}</span>
-          ${tags}
+          ${postTags}
         </div>
         <h1 class="article__title">${esc(post.title)}</h1>
         <p class="article__summary">${esc(post.summary)}</p>
@@ -336,6 +390,7 @@ write("log/index.html", logPage);
 write("about/index.html", about);
 write("404.html", notFound);
 for (const [rel, html] of postPages) write(rel, html);
+for (const [rel, html] of tagPages) write(rel, html);
 
 cpSync(join(ROOT, "public"), DIST, { recursive: true });
 cpSync(join(ROOT, "src", "styles", "global.css"), join(DIST, "assets", "style.css"));
@@ -371,7 +426,14 @@ ${rssItems}
 `,
 );
 
-const sitemapPaths = ["/", "/works/", "/log/", "/about/", ...posts.map((p) => `/log/${p.slug}/`)];
+const sitemapPaths = [
+  "/",
+  "/works/",
+  "/log/",
+  "/about/",
+  ...posts.map((p) => `/log/${p.slug}/`),
+  ...tagList.map((t) => `/log/tags/${t.key}/`),
+];
 write(
   "sitemap.xml",
   `<?xml version="1.0" encoding="UTF-8"?>

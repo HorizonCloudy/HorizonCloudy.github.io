@@ -70,6 +70,66 @@ await page.goto(`${BASE}/log/2026-12-15-open/`, { waitUntil: "networkidle" });
 const title = await page.locator(".article__title").textContent();
 console.log(`post page title: ${title?.trim()}`);
 
+// static search on the log index
+await page.goto(`${BASE}/log/`, { waitUntil: "networkidle" });
+const visibleLogs = () => page.locator(".logrow:visible").count();
+const checkSearch = async (q, expected, label) => {
+  await page.fill("[data-search-input]", q);
+  await page.waitForTimeout(60);
+  const n = await visibleLogs();
+  const ok = n === expected;
+  if (!ok) failures++;
+  console.log(`${ok ? "ok" : "FAIL"} search ${label}: ${n} visible (expected ${expected})`);
+};
+await checkSearch("bridge", 1, '"bridge"');
+await checkSearch("zzz", 0, '"zzz"');
+const emptyShown = await page.locator("[data-search-empty]").isVisible();
+if (!emptyShown) {
+  failures++;
+  console.error("FAIL empty state not visible");
+}
+await checkSearch("", 3, "cleared");
+
+// tag archive
+await page.goto(`${BASE}/log/tags/bridge/`, { waitUntil: "networkidle" });
+const tagRows = await page.locator(".logrow").count();
+if (tagRows !== 1) {
+  failures++;
+  console.error(`FAIL tag page rows: ${tagRows}`);
+} else {
+  console.log("ok tag page: 1 row");
+}
+
+// theme toggle and persistence
+await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
+await page.click("[data-theme-toggle]");
+const light = await page.evaluate(() => document.documentElement.dataset.theme);
+await page.reload({ waitUntil: "networkidle" });
+const persisted = await page.evaluate(() => document.documentElement.dataset.theme);
+if (light !== "light" || persisted !== "light") {
+  failures++;
+  console.error(`FAIL theme toggle/persistence: ${light} / ${persisted}`);
+} else {
+  console.log("ok theme toggle + persistence");
+}
+await page.click("[data-theme-toggle]");
+
+// mobile: no horizontal overflow with the theme control in the masthead
+const mobile = await browser.newPage({ viewport: { width: 360, height: 800 } });
+for (const path of ["/", "/works/", "/log/", "/log/2026-12-15-open/", "/about/"]) {
+  await mobile.goto(BASE + path, { waitUntil: "networkidle" });
+  const overflow = await mobile.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  if (overflow > 0) {
+    failures++;
+    console.error(`FAIL horizontal overflow ${path}: ${overflow}px`);
+  } else {
+    console.log(`ok no overflow ${path}`);
+  }
+}
+await mobile.close();
+
 await browser.close();
 console.log(failures ? `FAILED with ${failures} issue(s)` : "ALL CHECKS PASSED");
 process.exit(failures ? 1 : 0);

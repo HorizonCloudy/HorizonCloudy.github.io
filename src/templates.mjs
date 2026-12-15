@@ -44,6 +44,9 @@ function masthead(active = "") {
     <a class="mast__mark" href="${url("/")}"><span class="mast__cube" aria-hidden="true"></span>${site.wordmark}<span class="mast__slash">/</span></a>
     <span class="mast__meta">PERSONAL INDEX · 个人索引</span>
     <nav class="nav" aria-label="主导航">${links}</nav>
+    <button class="theme" type="button" data-theme-toggle aria-label="切换到浅色模式" aria-pressed="false">
+      <span class="theme__split" aria-hidden="true"></span>
+    </button>
   </header>`;
 }
 
@@ -89,7 +92,6 @@ export function layout({
   bodyClass = "",
   canonical = "/",
   content,
-  script = "",
 }) {
   const fullTitle = title ? `${title} · ${site.name}` : site.title;
   return `<!doctype html>
@@ -99,6 +101,7 @@ export function layout({
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(fullTitle)}</title>
   <meta name="description" content="${esc(description)}">
+  <script>try{if(localStorage.getItem("nc-theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
   <link rel="canonical" href="${abs(canonical)}">
   <link rel="alternate" type="application/rss+xml" title="${esc(site.name)} RSS" href="${url("/rss.xml")}">
   <link rel="icon" href="${url("/favicon.svg")}" type="image/svg+xml">
@@ -118,7 +121,7 @@ export function layout({
   ${masthead(active)}
   <main id="main">${content}</main>
   ${footer()}
-  ${script ? `<script src="${url(script)}" defer></script>` : ""}
+  <script src="${url("/assets/site.js")}" defer></script>
 </body>
 </html>`;
 }
@@ -155,7 +158,8 @@ export function workRow(work, index, { showPkgs = false } = {}) {
 }
 
 export function logRow(post, index) {
-  return `<a class="logrow" href="${url(`/log/${post.slug}/`)}">
+  const search = [post.title, post.summary, ...(post.tags || [])].join(" ").toLowerCase();
+  return `<a class="logrow" href="${url(`/log/${post.slug}/`)}" data-search="${esc(search)}">
     <span class="logrow__idx mono">${pad(index, 2)}</span>
     <span class="logrow__date mono">${fmtDate(post.date)}</span>
     <span class="logrow__title">${esc(post.title)}</span>
