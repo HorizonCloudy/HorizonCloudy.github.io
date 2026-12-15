@@ -167,11 +167,6 @@ const home = layout({
       <a class="link-arrow mono" href="${url("/log/")}">ALL ENTRIES <span aria-hidden="true">→</span></a>
     </div>
     <div class="loglist">${latestRows}</div>
-  </section>
-  <section class="band">
-    <p class="band__kicker mono">03 / IDENTITY</p>
-    <p class="band__text">在代理生态里造<span class="hl">连接件</span>：插件、桥、专家团。<br>每一个产物都留在这张索引里。</p>
-    <a class="link-arrow mono" href="${url("/about/")}">ABOUT / 关于 <span aria-hidden="true">→</span></a>
   </section>`,
 });
 

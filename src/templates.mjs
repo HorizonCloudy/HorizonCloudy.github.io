@@ -58,7 +58,6 @@ export function strip(words = ["BUILD", "INDEX", "TRANSMIT", "REPEAT"], cls = ""
 
 function footer() {
   return `<footer class="foot">
-    ${strip(["NO TRACKING", "STATIC OUTPUT", "HAND-ROLLED", "GITHUB PAGES"], "strip--ink")}
     <div class="foot__main">
       <div class="foot__brand">
         <p class="foot__kicker mono">END OF INDEX / 索引结束</p>
